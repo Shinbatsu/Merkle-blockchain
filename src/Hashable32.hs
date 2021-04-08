@@ -16,7 +16,6 @@ newtype VisiHash = VH Hash
 instance Show VisiHash where
   show (VH h) = showHash h
 
--- Combine two hash values. 0 is the left identity
 combine :: Hash -> Hash -> Hash
 combine a b = a * 16777619 + b
 

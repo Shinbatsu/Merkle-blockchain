@@ -24,6 +24,9 @@ source-repository head
 
 library
   exposed-modules:
+      Hashable32
+      HashTree
+      PPrint
       Utils
   other-modules:
       Paths_blockchain
