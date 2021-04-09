@@ -70,3 +70,38 @@ mine m p t i =
       txroot = treeHash $ buildTree $ cb : t
       header = BlockHeader p cb txroot i
    in if validNonce header then header else mine m p t (i + 1)
+
+validChain :: [Block] -> Bool
+validChain = isJust . verifyChain
+
+verifyChain :: [Block] -> Maybe Hash
+verifyChain [] = Just 0
+verifyChain blocks =
+  if all (\(x, y) -> isJust $ verifyBlock x $ hash y) (zip blocks (tail blocks))
+    then Just $ hash $ head blocks
+    else Nothing
+
+verifyBlock :: Block -> Hash -> Maybe Hash
+verifyBlock b@(Block hdr txs) parentHash = do
+  guard (parent hdr == parentHash)
+  guard (txroot hdr == treeHash (buildTree (coinbase hdr : txs)))
+  guard (validNonce hdr)
+  return (hash b)
+
+data TransactionReceipt = TxReceipt
+  { txrBlock :: Hash,
+    txrProof :: MerkleProof Transaction
+  }
+  deriving (Show)
+
+validateReceipt :: TransactionReceipt -> BlockHeader -> Bool
+validateReceipt r hdr =
+  txrBlock r == hash hdr
+    && verifyProof (txroot hdr) (txrProof r)
+
+mineTransactions :: Miner -> Hash -> [Transaction] -> (Block, [TransactionReceipt])
+mineTransactions miner parent txs =
+  let block = mineBlock miner parent txs
+      h = hash block
+      tree = buildTree $ coinbase (blockHdr block) : txs
+   in (block, [TxReceipt h (fromMaybe undefined (buildProof t tree)) | t <- txs])
