@@ -43,7 +43,7 @@ Load the blockchain module in GHCi:
 :l Blockchain.hs
 ```
 
-## 🏗️ How It Works
+## Algorithm
 
 1. Transactions are hashed and assembled into a Merkle tree.
 2. The Merkle root is stored in each block.
@@ -51,31 +51,45 @@ Load the blockchain module in GHCi:
 4. Proof-of-work ensures block integrity.
 5. Merkle proofs allow lightweight transaction verification.
 
-
 ## How to use this thing
 
 ### 1. Define addresses and transactions
-$ let alice = hash "Alice"
-$ let bob = hash "Bob"
+```
+let alice = hash "Alice"
+let bob = hash "Bob"
 
-$ let tx1 = Tx alice bob 100
-$ let tx2 = Tx bob alice 50
+let tx1 = Tx alice bob 100
+let tx2 = Tx bob alice 50
+```
 
 ### 2. Mine a block
-$ let genesisHash = 0  -- for first block
-$ let miner = hash "Miner1"
 
-$ let block = mineBlock miner genesisHash [tx1, tx2]
+```
+let genesisHash = 0
+let miner = hash "Miner1"
+
+let block = mineBlock miner genesisHash [tx1, tx2]
+```
+
 
 ### 3. Validate the chain
-$ validChain [block]  -- True if valid
-
+```
+validChain [block]
+```
 ### 4. Generate transaction receipts
-$ let (block2, receipts) = mineTransactions miner (hash block) [tx1, tx2]
 
+```
+let (block2, receipts) = mineTransactions miner (hash block) [tx1, tx2]
+```
 ### 5. Validate a transaction receipt
-$ validateReceipt (head receipts) (blockHdr block2)
+
+```
+validateReceipt (head receipts) (blockHdr block2)
+```
 
 ### 6. Print blocks/transactions
-$ putStrLn $ pprBlock block ""
-$ putStrLn $ pprTx tx1 ""
+
+```
+putStrLn  pprBlock block ""
+putStrLn  pprTx tx1 ""
+```
